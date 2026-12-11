@@ -49,6 +49,37 @@ main{width:min(1120px,100%);margin:auto}.top{text-align:center;padding:18px 8px 
 .bracket-champion strong{display:block;color:var(--gold);font-size:17px}
 .bracket-champion small{color:#c7b9a5;font-size:10px;letter-spacing:1.5px}
 @media(max-width:620px){.bracket{gap:11px}.roundcol{width: min(78vw,260px);flex-basis:min(78vw,260px)}.bracket-toolbar{align-items:flex-start}.bracket-scroll{margin:0 -5px}}
+/* Ajustes responsivos: celular e computador */
+html,body{max-width:100%;overflow-x:hidden}
+.bracket-scroll{-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;touch-action:pan-x pan-y;max-width:100%}
+.bracket-game{min-width:0}
+@media(min-width:900px){
+  .bracket-scroll{padding:8px 4px 18px}
+  .bracket{gap:14px}
+  .roundcol{width:clamp(225px,22vw,270px);flex-basis:clamp(225px,22vw,270px)}
+}
+@media(max-width:620px){
+  body{padding:12px 8px 32px}
+  .panel{padding:14px 11px;border-radius:14px}
+  .top{padding:16px 4px 18px}
+  .sub{font-size:10px;letter-spacing:1px}
+  .bracket-scroll{margin:0 -7px;padding:5px 7px 16px}
+  .bracket{gap:10px}
+  .roundcol{width:min(82vw,300px);flex:0 0 min(82vw,300px);padding:11px}
+  .bracket-team{font-size:11px}
+  .bracket-toolbar{gap:8px}
+  .bracket-legend{gap:8px}
+  .bracket-champion{padding:13px;gap:9px}
+  .bracket-champion strong{font-size:15px}
+  .toolbar{align-items:flex-start}
+  .toolbar>.actions{width:100%}
+  .toolbar>.actions button{min-width:0}
+  .scoreline{grid-template-columns:minmax(0,1fr) 38px 10px 38px minmax(0,1fr);gap:3px}
+}
+@media(min-width:621px) and (max-width:899px){
+  .bracket-scroll{margin:0 -8px}
+  .roundcol{width:235px;flex-basis:235px}
+}
 
 </style>
 </head>
