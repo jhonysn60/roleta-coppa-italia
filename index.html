@@ -55,7 +55,7 @@ function nextPower(n){let p=1;while(p<n)p*=2;return p}
 function makeMatch(a,b,kind='regular'){return{id:'m'+Math.random().toString(36).slice(2,9),a,b,kind,leg1:{a:null,b:null},leg2:{a:null,b:null},penaltyWinner:null,winner:!b&&a?a.id:null,loser:null}}
 function makeRound(players,title){const list=shuffle([...players]);const slots=nextPower(list.length);while(list.length<slots)list.push(null);const matches=[];for(let i=0;i<list.length;i+=2)matches.push(makeMatch(list[i],list[i+1]));return{title,matches}}
 function start(){const ps=getParticipants();if(ps.some(p=>!p.name)){$('setupStatus').textContent='Preencha o nome de todos os participantes.';return}if(new Set(ps.map(p=>p.name.toLocaleLowerCase('pt-BR'))).size!==ps.length){$('setupStatus').textContent='Existem nomes repetidos. Use um nome diferente para cada participante.';return}
-data={name:$('competition').value.trim()||'RESENHA LEAGUE',participants:ps,rounds:[makeRound(ps,'Fase inicial')],current:0,champion:null,third:null,started:true,finished:false};
+data={name:$('competition').value.trim()||'RESENHA LEAGUE',participants:ps,rounds:[makeRound(ps,roundTitle(ps.length))],current:0,champion:null,third:null,started:true,finished:false};
 $('setup').classList.add('hidden');$('tournament').classList.remove('hidden');$('bracketPanel').classList.remove('hidden');$('podiumPanel').classList.add('hidden');render();save()}
 function aggregate(m){if(m.leg1.a===null||m.leg1.b===null||m.leg2.a===null||m.leg2.b===null)return null;return{a:m.leg1.a+m.leg2.b,b:m.leg1.b+m.leg2.a}}
 function resolved(m){if(!m.b)return true;const ag=aggregate(m);if(!ag)return false;if(ag.a!==ag.b)return true;return !!m.penaltyWinner}
