@@ -20,6 +20,36 @@ main{width:min(1120px,100%);margin:auto}.top{text-align:center;padding:18px 8px 
 .shield{display:inline-grid;place-items:center;width:28px;height:28px;margin-right:5px;border:1px solid #8e5260;border-radius:8px;background:#321923;color:var(--gold);font-size:17px;vertical-align:middle}
 @media(max-width:620px){.stats-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
+/* Painel visual do chaveamento */
+#bracketPanel{overflow:hidden}
+#bracketPanel>h2{display:flex;align-items:center;gap:10px}
+.bracket-toolbar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin:-5px 0 16px}
+.bracket-legend{display:flex;gap:12px;flex-wrap:wrap;color:var(--muted);font-size:11px}
+.bracket-legend span{display:inline-flex;align-items:center;gap:5px}
+.bracket-dot{width:8px;height:8px;border-radius:50%;background:var(--green);display:inline-block}
+.bracket-scroll{overflow-x:auto;padding:4px 2px 16px;scroll-snap-type:x proximity;scrollbar-color:#7c3544 #17151d;scrollbar-width:thin}
+.bracket{display:flex;align-items:stretch;gap:16px;min-width:max-content}
+.roundcol{width:252px;flex:0 0 252px;padding:13px;background:linear-gradient(180deg,#171620,#101018);border:1px solid #49404b;border-radius:15px;scroll-snap-align:start}
+.roundcol h3{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 0 11px;border-bottom:1px solid #393643;letter-spacing:.5px}
+.round-count{font-size:10px;color:#c8bdc2;background:#29232d;border:1px solid #51414c;border-radius:99px;padding:4px 7px;white-space:nowrap}
+.bracket-game{position:relative;margin:12px 0;padding:10px;background:#201d28;border:1px solid #403947;border-left:3px solid #7d3445;border-radius:10px;box-shadow:0 5px 14px #0003}
+.bracket-game.is-final{border:1px solid #9d7841;border-left:3px solid var(--gold);background:linear-gradient(135deg,#2a241c,#1c1a20)}
+.bracket-team{display:flex;align-items:center;gap:7px;min-height:28px;padding:5px 6px;border-radius:6px;color:#e9e5e9;font-size:12px;font-weight:750}
+.bracket-team+.bracket-team{margin-top:3px;border-top:1px solid #3a3540}
+.bracket-team .team-mark{flex:0 0 22px;width:22px;height:22px;display:grid;place-items:center;border-radius:6px;background:#33232c;color:var(--gold);font-size:13px}
+.bracket-team .team-name{min-width:0;flex:1;overflow-wrap:anywhere}
+.bracket-team .team-score{font-size:11px;color:#b9b2bd;font-weight:900}
+.bracket-team.won{color:var(--green);background:#173027}
+.bracket-team.won .team-mark{background:#214a3a;color:#a7f0ce}
+.bracket-result{display:flex;justify-content:space-between;gap:8px;margin-top:8px;padding-top:7px;border-top:1px solid #393541;color:#bdb5c0;font-size:10px}
+.bracket-result strong{color:var(--gold)}
+.bracket-pending{color:#b6aeb9;font-style:italic}
+.bracket-champion{display:flex;align-items:center;justify-content:center;gap:12px;margin:0 0 16px;padding:17px;border:1px solid #9b7944;border-radius:14px;background:linear-gradient(110deg,#302516,#1d1a20);text-align:left}
+.bracket-cup{font-size:30px}
+.bracket-champion strong{display:block;color:var(--gold);font-size:17px}
+.bracket-champion small{color:#c7b9a5;font-size:10px;letter-spacing:1.5px}
+@media(max-width:620px){.bracket{gap:11px}.roundcol{width: min(78vw,260px);flex-basis:min(78vw,260px)}.bracket-toolbar{align-items:flex-start}.bracket-scroll{margin:0 -5px}}
+
 </style>
 </head>
 <body><main>
@@ -103,7 +133,11 @@ function groupTable(g,r){return g.players.map(p=>{const row={p,pts:0,w:0,d:0,l:0
 function renderGroups(r){return '<div class="stats-grid">'+r.groups.map(g=>'<div class="stat-card"><strong>'+esc(g.name)+'</strong>'+('<div class="table-wrap"><table><tr><th>Jogador</th><th>Pts</th><th>J</th><th>SG</th></tr>'+groupTable(g,r).map(x=>'<tr><td>'+esc(x.p.name)+'</td><td>'+x.pts+'</td><td>'+(x.w+x.d+x.l)+'</td><td>'+(x.gf-x.ga)+'</td></tr>').join('')+'</table></div>')+'</div>').join('')+'</div>'}
 function findMatch(id){for(const r of data.rounds){const m=r.matches.find(x=>x.id===id);if(m)return m}return null}
 function updateScore(el){const m=findMatch(el.dataset.score);if(!m)return;const val=el.value===''?null:Number(el.value);if(val!==null&&(!Number.isInteger(val)||val<0||val>99)){el.value='';return}m[el.dataset.leg][el.dataset.side]=val;m.penaltyWinner=null;save();render()}
-function renderBracket(){$('bracket').innerHTML=data.rounds.map(r=>'<div class="roundcol"><h3>'+esc(r.title)+'</h3>'+r.matches.map((m,i)=>{const w=winner(m);return '<div class="bracket-game"><div class="'+(w&&w.id===m.a.id?'won':'')+'">'+esc(label(m.a))+(w&&w.id===m.a.id?' ✓':'')+'</div><div class="'+(w&&w.id===m.b?.id?'won':'')+'">'+esc(label(m.b))+(w&&w.id===m.b?.id?' ✓':'')+'</div>'+(m.b&&aggregate(m)?'<div class="small">Agregado '+aggregate(m).a+' × '+aggregate(m).b+'</div>':'')+'</div>'}).join('')+'</div>').join('')}
+function renderBracket(){
+const rounds=data.rounds||[];
+const champion=data.finished&&data.champion?'<div class="bracket-champion"><span class="bracket-cup">🏆</span><div><small>CAMPEÃO DA RESENHA LEAGUE</small><strong>'+esc(label(data.champion))+'</strong></div></div>':'';
+$('bracket').innerHTML=champion+'<div class="bracket-toolbar"><div class="bracket-legend"><span><i class="bracket-dot"></i> Classificado</span><span>⌛ Aguardando resultado</span></div><span class="pill">'+rounds.length+' FASE(S)</span></div><div class="bracket-scroll"><div class="bracket">'+rounds.map((r,ri)=>'<section class="roundcol"><h3>'+esc(r.title)+' <span class="round-count">'+r.matches.length+' confronto(s)</span></h3>'+r.matches.map((m,i)=>{const w=winner(m),ag=m.b?aggregate(m):null,final=m.kind==='final',done=!!w;const side=(p,score,won)=>'<div class="bracket-team '+(won?'won':'')+'"><span class="team-mark">'+esc(p?.logo||'⚽')+'</span><span class="team-name">'+esc(label(p))+'</span><span class="team-score">'+(score===null||score===undefined?'—':score)+'</span></div>';let sa=null,sb=null;if(ag){sa=ag.a;sb=ag.b}return '<article class="bracket-game '+(final?'is-final':'')+'">'+side(m.a,sa,w?.id===m.a?.id)+side(m.b,sb,w?.id===m.b?.id)+'<div class="bracket-result"><span>'+(final?'🏆 DECISÃO':m.kind==='third'?'🥉 3º LUGAR':'CONFRONTO '+(i+1))+'</span><strong>'+(done?'FINALIZADO':m.b?'EM ABERTO':'BYE')+'</strong></div>'+(w?'<div class="small" style="margin-top:7px;color:var(--green)">✓ Avança: '+esc(w.name)+'</div>':!m.b?'<div class="small" style="margin-top:7px">Classificação automática</div>':'<div class="small bracket-pending" style="margin-top:7px">Aguardando placar</div>')+'</article>'}).join('')+'</section>').join('')+'</div></div>';
+}
 function nextStage(){const r=currentRound();if(!r||!roundComplete(r)||!adminUnlocked){$('gameStatus').textContent='Entre na área do organizador para confirmar os resultados.';return;}for(const m of r.matches){m.winner=winner(m)?.id||null;m.loser=loser(m)?.id||null}
 const winners=r.matches.map(winner).filter(Boolean),losers=r.matches.map(loser).filter(Boolean);
 if(r.matches.some(m=>m.kind==='final')){data.champion=winners.find(p=>r.matches.some(m=>m.kind==='final'&&winner(m)?.id===p.id))||winners[0];data.third=winners.find(p=>r.matches.some(m=>m.kind==='third'&&winner(m)?.id===p.id))||null;data.finished=true;save();render();return}
